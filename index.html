@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instructor-only placeholders for Canvas page templates</title>
+<meta name="description" content="A proposal for hiding fill-in-the-blank placeholders in district Canvas templates from students, with previews and the theme CSS and JavaScript files.">
+<style>
+:root{
+  --ink:#1c1c1c;--ink-2:#4a4a4a;--line:#d9d6cf;--bg:#faf9f6;--card:#ffffff;
+  --accent:#0b5cad;--accent-bg:#e8f1fb;--red:#8a0018;--red-line:#b00020;--red-bg:#fff4f4;
+  --green:#1e6b35;--green-bg:#e9f5ec;--code-bg:#f3f1ec;--radius:8px;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 var(--sans)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--card);padding:8px 12px;z-index:10}
+.skip:focus{left:12px;top:12px}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.wrap{max-width:900px;margin:0 auto;padding:0 24px}
+header .wrap{padding-top:40px;padding-bottom:32px}
+.eyebrow{font-size:14px;color:var(--ink-2);margin:0 0 8px;letter-spacing:.02em}
+h1{font-size:34px;line-height:1.2;margin:0 0 14px;font-weight:650}
+.lede{font-size:19px;color:var(--ink-2);margin:0;max-width:720px}
+nav.toc{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}
+main .wrap{padding-top:12px;padding-bottom:64px}
+section{padding:28px 0;border-bottom:1px solid var(--line)}
+section:last-child{border-bottom:none}
+h2{font-size:24px;margin:0 0 12px;font-weight:650}
+h3{font-size:18px;margin:22px 0 8px;font-weight:650}
+p{margin:0 0 14px}
+ul,ol{padding-left:24px;margin:0 0 14px}
+li{margin:4px 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+.callout{border-left:4px solid var(--accent);background:var(--accent-bg);padding:12px 16px;margin:0 0 16px}
+.callout.warn{border-left-color:#9a5b00;background:#fff6e5}
+.callout p:last-child{margin:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h3{margin-top:0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:0 0 16px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--code-bg)}
+/* preview */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;margin:0 0 12px;font-size:15px}
+.seg{display:inline-flex;border:1px solid #8c8a84;border-radius:var(--radius);overflow:hidden;vertical-align:middle;margin-left:6px}
+.seg button{font:inherit;font-size:14px;border:none;background:var(--card);color:var(--ink);padding:6px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid #8c8a84}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+fieldset.chk{border:none;margin:0 0 16px;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px}
+fieldset.chk legend{padding:0;margin-right:10px;float:left;color:var(--ink-2)}
+fieldset.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.stage{background:#ecebe6;border-radius:12px;padding:20px;min-height:200px}
+.fr{border:1px solid #b9b6ae;background:#fff;overflow:hidden}
+.fr.desk{border-radius:10px}
+.fr.ph{border-radius:28px;max-width:300px;margin:0 auto;padding:10px 0 16px}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #e3e1da;font-size:13px;color:#555}
+.pg{padding:14px 18px}
+.pg .ph4{font-size:16px;font-weight:650;margin:14px 0 4px}
+.pg .ph4:first-child{margin-top:0}
+.pg p{font-size:14px;line-height:1.55;margin:0 0 4px}
+.vid{height:80px;border-radius:6px;background:#e6e4de;display:flex;align-items:center;justify-content:center;color:#555;font-size:13px}
+.box{border:2px dashed var(--red-line);background:var(--red-bg);color:var(--red);border-radius:6px;padding:6px 10px;margin:4px 0}
+.box p{font-size:13px!important;margin:2px 0!important}
+.lnk{color:var(--accent);text-decoration:underline}
+.side{border-right:1px solid #e3e1da;padding:12px;font-size:13px;line-height:2;color:var(--accent)}
+.edtb{display:flex;gap:14px;padding:8px 14px;border-bottom:1px solid #e3e1da;color:#555;font-size:13px}
+.nt{font-size:15px;color:var(--ink-2);margin:14px 0 0}
+/* files */
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin:0 0 10px}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+summary span{font-weight:400;font-size:15px;color:var(--ink-2)}
+.fileact{display:flex;gap:10px;padding:0 16px 10px;flex-wrap:wrap}
+.btn{font:inherit;font-size:14px;border:1px solid #8c8a84;background:var(--card);color:var(--ink);border-radius:var(--radius);padding:5px 12px;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--code-bg)}
+pre{margin:0;padding:14px 16px;background:var(--code-bg);border-top:1px solid var(--line);overflow:auto;max-height:420px;font:13px/1.5 var(--mono);border-radius:0 0 10px 10px}
+.status{font-size:14px;color:var(--green);align-self:center}
+footer{font-size:14px;color:var(--ink-2);padding:24px 0 48px}
+@media (max-width:600px){h1{font-size:27px}.stage{padding:12px}.side{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="wrap">
+    <p class="eyebrow">Proposal for Canvas administrators</p>
+    <h1>Instructor-only placeholders for Canvas page templates</h1>
+    <p class="lede">A small addition to the district Canvas theme. Teachers see the fill-in-the-blank instructions in the ADA-compliant templates. Students never do, even if a teacher publishes a course before finishing the page.</p>
+    <nav class="toc" aria-label="On this page">
+      <a href="#problem">The problem</a><a href="#how">How it works</a><a href="#preview">Preview</a><a href="#limits">Limitations</a><a href="#testing">Testing</a><a href="#files">Files</a><a href="#install">Installing</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+<section id="problem" aria-labelledby="h-problem">
+  <h2 id="h-problem">The problem</h2>
+  <p>All Canvas pages in the district will need to meet ADA accessibility requirements. To help, teachers are getting ready-made, accessible page templates. These templates have blanks for each teacher to fill in, such as a welcome video, the syllabus, or class meeting times.</p>
+  <p>Many teachers aren't comfortable with Canvas yet. When they publish a course shell without filling in every blank, students see lines like "[insert video here]". That looks unfinished and can confuse students. Canvas has no built-in way to show content to teachers only, and page HTML can't do it either, because Canvas removes <code>&lt;style&gt;</code> and <code>&lt;script&gt;</code> tags from page content.</p>
+</section>
+
+<section id="how" aria-labelledby="h-how">
+  <h2 id="h-how">How it works</h2>
+  <p>Canvas admins can add custom CSS and JavaScript to the account theme. This proposal adds a short piece to each, plus a small change to how the templates are written.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>1. Templates mark their blanks</h3>
+      <p>Each blank becomes a dashed red box with the class <code>instructor-placeholder</code>. The heading above it gets the class <code>template-heading</code>. START and END markers in the box show teachers what to select when they delete it.</p>
+    </div>
+    <div class="card">
+      <h3>2. Boxes are hidden by default</h3>
+      <p>The theme CSS hides every placeholder box for everyone. If anything fails, students still never see the instructions.</p>
+    </div>
+    <div class="card">
+      <h3>3. Teachers are let back in</h3>
+      <p>The theme JavaScript asks Canvas for the user's role in <em>this</em> course. Teachers, TAs, designers, and admins see the boxes again. Students, observers, and Student View don't.</p>
+    </div>
+    <div class="card">
+      <h3>4. Empty sections disappear</h3>
+      <p>If a teacher never fills in a section, the script hides its heading from students as well. Students don't see a heading with nothing under it, and the page's heading structure stays clean for screen reader users.</p>
+    </div>
+  </div>
+</section>
+
+<section id="preview" aria-labelledby="h-preview">
+  <h2 id="h-preview">Preview</h2>
+  <p>Switch between devices and viewers, and choose which sections the teacher has filled in. This is a simulation of the intended behavior, not a live Canvas page.</p>
+  <div class="ctl">
+    <span id="dev-label">Device</span><span class="seg" id="dev" role="group" aria-labelledby="dev-label"><button type="button" data-v="desk" aria-pressed="true">Desktop</button><button type="button" data-v="web" aria-pressed="false">Phone browser</button><button type="button" data-v="app" aria-pressed="false">Canvas app</button></span>
+    <span id="who-label">Viewer</span><span class="seg" id="who" role="group" aria-labelledby="who-label"><button type="button" data-v="teacher" aria-pressed="true">Teacher</button><button type="button" data-v="student" aria-pressed="false">Student</button><button type="button" data-v="edit" aria-pressed="false">Teacher editing</button></span>
+  </div>
+  <fieldset class="chk" id="chk"><legend>Teacher has filled in:</legend></fieldset>
+  <div class="stage"><div id="view" aria-live="polite"></div></div>
+  <p class="nt" id="note"></p>
+</section>
+
+<section id="limits" aria-labelledby="h-limits">
+  <h2 id="h-limits">Limitations</h2>
+  <ul>
+    <li><strong>The Canvas apps can't check roles.</strong> The mobile CSS hides boxes for everyone in the apps, teachers included. Empty headings still show in the apps unless the optional mobile script works in testing.</li>
+    <li><strong>Where teachers type matters.</strong> If a teacher adds content <em>inside</em> a box, it's hidden from students. If they add it under a different heading, the script can't tell which section it belongs to. The template wording ("below this box") and the empty paragraph after each box are there to prevent this.</li>
+    <li><strong>Hidden isn't secret.</strong> The box text is still in the page's HTML. A student who inspects the page could read it. That's fine for instructions, but don't put private information in a placeholder.</li>
+    <li><strong>A short delay for teachers.</strong> The role check is a quick request to Canvas, so boxes can appear a fraction of a second after the page loads. Students are unaffected.</li>
+    <li><strong>Custom JavaScript isn't supported by Instructure.</strong> A Canvas update could change page structure and stop the script from working. Because boxes are hidden by default, the likely failure is teachers no longer seeing the boxes, not students suddenly seeing them.</li>
+    <li><strong>Not yet tested in a live Canvas instance.</strong> The empty-section logic has been tested against the template outside Canvas. The role check and the Canvas page structure still need to be confirmed in a sandbox course.</li>
+  </ul>
+</section>
+
+<section id="testing" aria-labelledby="h-testing">
+  <h2 id="h-testing">Testing before rollout</h2>
+  <p>Use a sandbox course with a test copy of the template. Fill in one or two sections and leave the rest empty.</p>
+  <table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Expected result</th></tr></thead>
+    <tbody>
+      <tr><td>Teacher account, desktop browser</td><td>Boxes show in unfilled sections only. All headings show.</td></tr>
+      <tr><td>Teacher using Student View</td><td>No boxes. Empty sections' headings hidden.</td></tr>
+      <tr><td>Real student account, desktop and phone browser</td><td>No boxes. Empty sections' headings hidden.</td></tr>
+      <tr><td>Observer account</td><td>Same as student.</td></tr>
+      <tr><td>TA or designer account</td><td>Same as teacher.</td></tr>
+      <tr><td>Admin viewing the course</td><td>Same as teacher. When acting as a student, same as student.</td></tr>
+      <tr><td>Canvas Student and Teacher apps</td><td>No boxes for anyone. Note whether empty headings show.</td></tr>
+      <tr><td>Page editor, then save</td><td>Boxes and START/END markers visible while editing. After saving, the HTML view still shows the classes <code>instructor-placeholder</code> and <code>template-heading</code>.</td></tr>
+      <tr><td>Teacher adds a video below a box and deletes the box</td><td>Section shows for students.</td></tr>
+      <tr><td>Teacher adds a subheading inside a section</td><td>Section still counts as filled and shows for students.</td></tr>
+      <tr><td>Existing theme scripts (district JS)</td><td>Still work as before.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="files" aria-labelledby="h-files">
+  <h2 id="h-files">Files</h2>
+  <p>Each file can be downloaded, copied, or viewed below.</p>
+  <details>
+  <summary>Template pattern <span><code>home-page-template.html</code> · For template authors. Paste into the Canvas HTML editor.</span></summary>
+  <div class="fileact"><a class="btn" href="files/home-page-template.html" download>Download</a><button type="button" class="btn" data-copy="code0">Copy code</button><span class="status" role="status"></span></div>
+  <pre><code id="code0">&lt;!-- ===== District home page template with instructor placeholders =====
+     Paste into the Canvas HTML editor.
+     Each fill-in section is:
+       1. an h2 with class=&quot;template-heading&quot;
+       2. a placeholder box with class=&quot;instructor-placeholder&quot; (hidden from students)
+       3. an empty paragraph, so teachers can click below the box to type
+     Inline styles make the box visible inside the Canvas editor. --&gt;
+
+&lt;h2&gt;Welcome&lt;/h2&gt;
+&lt;p&gt;Welcome to the course. This page has what you need to get started.&lt;/p&gt;
+
+&lt;h2 class=&quot;template-heading&quot;&gt;Welcome video&lt;/h2&gt;
+&lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Add your welcome video below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+
+&lt;h2 class=&quot;template-heading&quot;&gt;Class meeting times&lt;/h2&gt;
+&lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Type your days, times, and room below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+
+&lt;h2 class=&quot;template-heading&quot;&gt;Syllabus&lt;/h2&gt;
+&lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Link your syllabus below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+
+&lt;h2 class=&quot;template-heading&quot;&gt;How to contact me&lt;/h2&gt;
+&lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Type your email, office hours, and how soon you reply below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;&amp;nbsp;&lt;/p&gt;
+</code></pre>
+</details>
+  <details>
+  <summary>Theme CSS <span><code>theme-additions.css</code> · Add to the end of the existing theme CSS file.</span></summary>
+  <div class="fileact"><a class="btn" href="files/theme-additions.css" download>Download</a><button type="button" class="btn" data-copy="code1">Copy code</button><span class="status" role="status"></span></div>
+  <pre><code id="code1">/* ===== Instructor placeholders for district Canvas templates =====
+   Add to the END of the existing theme CSS file. Do not replace the file.
+   Placeholder boxes are hidden by default. theme-additions.js adds the class
+   &quot;show-instructor-placeholders&quot; to &lt;body&gt; only for teachers, TAs, designers
+   and admins in the current course. */
+
+/* Hidden for everyone by default */
+.instructor-placeholder { display: none !important; }
+
+/* Shown to course teachers, TAs, designers and admins */
+body.show-instructor-placeholders .instructor-placeholder { display: block !important; }
+
+/* Always hidden in Student View and when an admin acts as a user */
+body.is-masquerading-or-student-view .instructor-placeholder { display: none !important; }
+
+/* Headings with nothing filled in under them are hidden from students */
+body:not(.show-instructor-placeholders) .template-empty { display: none !important; }
+</code></pre>
+</details>
+  <details>
+  <summary>Theme JavaScript <span><code>theme-additions.js</code> · Add to the end of the existing theme JavaScript file.</span></summary>
+  <div class="fileact"><a class="btn" href="files/theme-additions.js" download>Download</a><button type="button" class="btn" data-copy="code2">Copy code</button><span class="status" role="status"></span></div>
+  <pre><code id="code2">/* ===== Instructor placeholders for district Canvas templates =====
+   Add to the END of the existing theme JavaScript file. Do not replace the file.
+   1. Shows .instructor-placeholder boxes only to teachers, TAs, designers and
+      admins in the current course (checked per course, not account-wide).
+   2. Marks a .template-heading as .template-empty when nothing real has been
+      added under it, so theme-additions.css can hide it from students. */
+(function () {
+  &#x27;use strict&#x27;;
+
+  var EDITOR_TYPES = [&#x27;teacher&#x27;, &#x27;ta&#x27;, &#x27;designer&#x27;];
+
+  function courseId() {
+    var m = window.location.pathname.match(/^\/courses\/(\d+)/);
+    return m ? m[1] : null;
+  }
+
+  function showPlaceholdersIfAllowed() {
+    var id = courseId();
+    if (!id) return;
+    if (document.body.classList.contains(&#x27;is-masquerading-or-student-view&#x27;)) return;
+
+    var roles = (window.ENV &amp;&amp; window.ENV.current_user_roles) || [];
+    if (roles.indexOf(&#x27;admin&#x27;) !== -1 || roles.indexOf(&#x27;root_admin&#x27;) !== -1) {
+      document.body.classList.add(&#x27;show-instructor-placeholders&#x27;);
+      return;
+    }
+
+    fetch(&#x27;/api/v1/courses/&#x27; + id, {
+      credentials: &#x27;same-origin&#x27;,
+      headers: { &#x27;Accept&#x27;: &#x27;application/json&#x27; }
+    })
+      .then(function (r) { return r.ok ? r.text() : &#x27;&#x27;; })
+      .then(function (t) {
+        if (!t) return;
+        var course = JSON.parse(t.replace(/^while\(1\);/, &#x27;&#x27;));
+        var canSee = (course.enrollments || []).some(function (e) {
+          return EDITOR_TYPES.indexOf(e.type) !== -1;
+        });
+        if (canSee) document.body.classList.add(&#x27;show-instructor-placeholders&#x27;);
+      })
+      .catch(function () { /* on any failure, placeholders stay hidden */ });
+  }
+
+  function headingLevel(el) {
+    var m = /^H([1-6])$/.exec(el.tagName);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function hasRealContent(el) {
+    if (el.classList.contains(&#x27;instructor-placeholder&#x27;)) return false;
+    if (/^(IFRAME|IMG|VIDEO|AUDIO|TABLE|OBJECT|EMBED)$/.test(el.tagName)) return true;
+    if (el.querySelector(&#x27;iframe, img, video, audio, a, table, object, embed&#x27;)) return true;
+    return el.textContent.replace(/ /g, &#x27; &#x27;).trim().length &gt; 0;
+  }
+
+  /* A section runs from a .template-heading to the next heading of the same
+     or higher level, so a teacher&#x27;s own subheadings count as content. */
+  function markEmptySections(root) {
+    root.querySelectorAll(&#x27;.template-heading&#x27;).forEach(function (heading) {
+      var level = headingLevel(heading) || 6;
+      var el = heading.nextElementSibling;
+      var filled = false;
+      while (el) {
+        var l = headingLevel(el);
+        if (l &amp;&amp; l &lt;= level) break;
+        if (hasRealContent(el)) { filled = true; break; }
+        el = el.nextElementSibling;
+      }
+      heading.classList.toggle(&#x27;template-empty&#x27;, !filled);
+    });
+  }
+
+  function run() {
+    showPlaceholdersIfAllowed();
+    var content = document.getElementById(&#x27;content&#x27;);
+    if (!content) return;
+    markEmptySections(content);
+    /* Re-check briefly in case Canvas renders page content after load */
+    var obs = new MutationObserver(function () { markEmptySections(content); });
+    obs.observe(content, { childList: true, subtree: true });
+    setTimeout(function () { obs.disconnect(); }, 10000);
+  }
+
+  if (document.readyState === &#x27;loading&#x27;) {
+    document.addEventListener(&#x27;DOMContentLoaded&#x27;, run);
+  } else {
+    run();
+  }
+})();
+</code></pre>
+</details>
+  <details>
+  <summary>Mobile app CSS <span><code>mobile-app.css</code> · Upload in the mobile app CSS field.</span></summary>
+  <div class="fileact"><a class="btn" href="files/mobile-app.css" download>Download</a><button type="button" class="btn" data-copy="code3">Copy code</button><span class="status" role="status"></span></div>
+  <pre><code id="code3">/* ===== Instructor placeholders: Canvas mobile apps =====
+   Upload in Theme Editor &gt; Upload &gt; Mobile app CSS (add to any existing file).
+   The apps can&#x27;t check course roles, so boxes are hidden for everyone,
+   including teachers in the Canvas Teacher app. */
+.instructor-placeholder { display: none !important; }
+</code></pre>
+</details>
+  <details>
+  <summary>Mobile app JavaScript (optional, untested) <span><code>mobile-app-optional.js</code> · Only if you want to test hiding empty headings in the apps.</span></summary>
+  <div class="fileact"><a class="btn" href="files/mobile-app-optional.js" download>Download</a><button type="button" class="btn" data-copy="code4">Copy code</button><span class="status" role="status"></span></div>
+  <pre><code id="code4">/* ===== OPTIONAL: hide empty template headings in the Canvas mobile apps =====
+   Upload in Theme Editor &gt; Upload &gt; Mobile app JavaScript (add to any existing file).
+   UNTESTED in the apps: try it on a phone with a sandbox course before relying on it.
+   Hides empty template headings for everyone in the apps, teachers included. */
+(function () {
+  &#x27;use strict&#x27;;
+
+  function headingLevel(el) {
+    var m = /^H([1-6])$/.exec(el.tagName);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function hasRealContent(el) {
+    if (el.classList.contains(&#x27;instructor-placeholder&#x27;)) return false;
+    if (/^(IFRAME|IMG|VIDEO|AUDIO|TABLE|OBJECT|EMBED)$/.test(el.tagName)) return true;
+    if (el.querySelector(&#x27;iframe, img, video, audio, a, table, object, embed&#x27;)) return true;
+    return el.textContent.replace(/ /g, &#x27; &#x27;).trim().length &gt; 0;
+  }
+
+  function hideEmpty() {
+    document.querySelectorAll(&#x27;.template-heading&#x27;).forEach(function (heading) {
+      var level = headingLevel(heading) || 6;
+      var el = heading.nextElementSibling;
+      var filled = false;
+      while (el) {
+        var l = headingLevel(el);
+        if (l &amp;&amp; l &lt;= level) break;
+        if (hasRealContent(el)) { filled = true; break; }
+        el = el.nextElementSibling;
+      }
+      if (!filled) heading.style.display = &#x27;none&#x27;;
+    });
+  }
+
+  if (document.readyState === &#x27;loading&#x27;) {
+    document.addEventListener(&#x27;DOMContentLoaded&#x27;, hideEmpty);
+  } else {
+    hideEmpty();
+  }
+})();
+</code></pre>
+</details>
+</section>
+
+<section id="install" aria-labelledby="h-install">
+  <h2 id="h-install">Installing</h2>
+  <div class="callout warn"><p>These steps follow Canvas's Theme Editor as it usually appears. Menu names can differ a little between Canvas versions and account setups. Try everything in a test or beta environment first if the district has one.</p></div>
+  <h3>Theme files (Canvas admin)</h3>
+  <ol>
+    <li><strong>Save copies of the current theme files.</strong> The district theme already loads its own CSS and JavaScript (for example, the LACCD visualizer script). Keep copies of the current files so you can restore them if anything goes wrong.</li>
+    <li><strong>Open the theme.</strong> Go to <em>Admin</em> → the account or sub-account → <em>Themes</em>, and open the current theme in the Theme Editor.</li>
+    <li><strong>Combine the files.</strong> Add the contents of <code>theme-additions.css</code> to the <em>end</em> of the existing CSS file, and <code>theme-additions.js</code> to the end of the existing JavaScript file. Don't replace the existing files.</li>
+    <li><strong>Upload them.</strong> On the Theme Editor's <em>Upload</em> tab, upload the combined files in the CSS and JavaScript fields for the Canvas web app.</li>
+    <li><strong>Mobile apps.</strong> In the mobile app fields on the same tab, upload <code>mobile-app.css</code>, combined with any existing mobile CSS. Upload <code>mobile-app-optional.js</code> only if you want to test hiding empty headings in the apps.</li>
+    <li><strong>Preview, save, and apply.</strong> Preview the theme, then save and apply it. Run the testing checklist above.</li>
+  </ol>
+  <p>If the college is a sub-account, the root (district) admin may first need to let sub-accounts use the Theme Editor and upload custom CSS and JavaScript. Changes at the root account affect every college.</p>
+  <h3>Templates (template authors)</h3>
+  <ol>
+    <li>Use <code>home-page-template.html</code> as the pattern. Paste it into the Canvas page editor's HTML view.</li>
+    <li>For each blank, use an <code>h2</code> (or the right heading level) with <code>class="template-heading"</code>, followed by the placeholder box, then an empty paragraph (<code>&lt;p&gt;&amp;nbsp;&lt;/p&gt;</code>).</li>
+    <li>Keep the inline styles on the box so it stays visible in the page editor even if the theme CSS doesn't load there.</li>
+    <li>Distribute the templates however you do now (Commons, Blueprint courses, or copy and paste).</li>
+  </ol>
+  <h3>Teacher instructions (for a handout)</h3>
+  <ol>
+    <li>Click below a red dashed box and add your content there.</li>
+    <li>Select the box from START to END and press Delete.</li>
+    <li>Missed a few words? That's fine. Anything left inside the box stays hidden from students.</li>
+    <li>Backup method: in the HTML editor, delete from <code>&lt;div class="instructor-placeholder"</code> through its closing <code>&lt;/div&gt;</code>.</li>
+    <li>Check the page with Student View before publishing.</li>
+  </ol>
+</section>
+
+</div>
+</main>
+<footer><div class="wrap">Prepared in Claude by Rachael Harper Delupio, Ph.D., Chemistry and Chemical Technology, Los Angeles Trade-Technical College.</div></footer>
+
+<script>
+(function(){
+  var S=[
+    {h:'Welcome video',f:'<div class="vid">[welcome video]</div>',b:'Add your welcome video below this box.',on:true},
+    {h:'Class meeting times',f:'<p>Mon and Wed, 9:00–11:10 am, Room 214</p>',b:'Type your days, times, and room below this box.',on:true},
+    {h:'Syllabus',f:'<p><span class="lnk">Course syllabus (PDF)</span></p>',b:'Link your syllabus below this box.',on:false},
+    {h:'How to contact me',f:'<p>instructor@example.edu · Office hours Tue 1–2 pm · Replies within one business day</p>',b:'Type your email, office hours, and how soon you reply below this box.',on:false}
+  ];
+  var dev='desk',who='teacher';
+  function box(t){return '<div class="box"><p><strong>▼ START: click here and drag down</strong></p><p>Instructor: '+t+' Then select this whole box, from START to END, and press Delete. Students can\'t see this box. Anything left inside it stays hidden.</p><p><strong>END: release here ▲</strong></p></div>';}
+  function page(){
+    var web=dev!=='app',teacher=who==='teacher',edit=who==='edit';
+    var h='<div class="ph4">Welcome</div><p>Welcome to the course. This page has what you need to get started.</p>';
+    S.forEach(function(s){
+      if(edit){h+='<div class="ph4">'+s.h+'</div>'+(s.on?s.f:box(s.b));return;}
+      var showBox=web&&teacher&&!s.on;
+      var showHead=s.on||(web&&teacher)||dev==='app';
+      if(showHead)h+='<div class="ph4">'+s.h+'</div>';
+      if(s.on)h+=s.f;else if(showBox)h+=box(s.b);
+    });
+    return h;
+  }
+  var notes={
+    edit:'In the editor, every unfilled section has its box with START and END markers. The boxes look the same whether or not the theme CSS loads in the editor, because the template uses inline styles.',
+    'desk-teacher':'Teachers see dashed boxes only in sections they haven’t filled in yet, so the remaining work is easy to spot.',
+    'web-teacher':'A phone browser shows the Canvas website, so the same theme files run and teachers see the same boxes as on desktop.',
+    'desk-student':'Students see only the sections the teacher filled in. Empty headings and all boxes are hidden.',
+    'web-student':'Same as desktop: empty headings and boxes are hidden.',
+    'app-teacher':'In the Canvas Teacher app, the mobile CSS hides boxes for everyone. Empty headings still show unless the optional mobile script works in testing.',
+    'app-student':'In the Canvas Student app, boxes are hidden. Empty headings still show unless the optional mobile script works in testing.'
+  };
+  function sync(id,v){document.querySelectorAll('#'+id+' button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false');});}
+  function render(){
+    var p=page(),html;
+    if(who==='edit')html='<div class="fr desk"><div class="edtb"><b>B</b><i>I</i><span>Link</span><span>Image</span><span>Media</span><span style="margin-left:auto">Editing: Home</span></div><div class="pg">'+p+'</div></div>';
+    else if(dev==='desk')html='<div class="fr desk"><div class="bar">Canvas · Course home</div><div style="display:grid;grid-template-columns:120px minmax(0,1fr)"><div class="side">Home<br>Announcements<br>Modules<br>Grades</div><div class="pg">'+p+'</div></div></div>';
+    else if(dev==='web')html='<div class="fr ph"><div class="bar">☰ Course › Home</div><div class="pg">'+p+'</div></div>';
+    else html='<div class="fr ph"><div class="bar" style="border-top:4px solid var(--accent)">‹ Front page</div><div class="pg">'+p+'</div></div>';
+    document.getElementById('view').innerHTML=html;
+    document.getElementById('note').textContent=who==='edit'?notes.edit:notes[dev+'-'+who];
+  }
+  document.getElementById('dev').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;dev=v;if(who==='edit'&&dev!=='desk'){who='teacher';sync('who',who);}sync('dev',dev);render();});
+  document.getElementById('who').addEventListener('click',function(e){var v=e.target.dataset&&e.target.dataset.v;if(!v)return;who=v;if(who==='edit'){dev='desk';sync('dev',dev);}sync('who',who);render();});
+  var chk=document.getElementById('chk');
+  S.forEach(function(s,i){var l=document.createElement('label');l.innerHTML='<input type="checkbox" data-i="'+i+'"'+(s.on?' checked':'')+'> '+s.h;chk.appendChild(l);});
+  chk.addEventListener('change',function(e){S[e.target.dataset.i].on=e.target.checked;render();});
+  render();
+
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var text=document.getElementById(btn.dataset.copy).textContent;
+      var st=btn.parentNode.querySelector('.status');
+      function done(msg){st.textContent=msg;setTimeout(function(){st.textContent='';},2500);}
+      if(navigator.clipboard){navigator.clipboard.writeText(text).then(function(){done('Copied');},function(){done('Copy failed. Select the code instead.');});}
+      else done('Copy isn’t available here. Select the code instead.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
