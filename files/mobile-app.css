@@ -1,0 +1,5 @@
+/* ===== Instructor placeholders: Canvas mobile apps =====
+   Upload in Theme Editor > Upload > Mobile app CSS (add to any existing file).
+   The apps can't check course roles, so boxes are hidden for everyone,
+   including teachers in the Canvas Teacher app. */
+.instructor-placeholder { display: none !important; }

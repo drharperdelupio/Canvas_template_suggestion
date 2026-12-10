@@ -1,0 +1,17 @@
+/* ===== Instructor placeholders for district Canvas templates =====
+   Add to the END of the existing theme CSS file. Do not replace the file.
+   Placeholder boxes are hidden by default. theme-additions.js adds the class
+   "show-instructor-placeholders" to <body> only for teachers, TAs, designers
+   and admins in the current course. */
+
+/* Hidden for everyone by default */
+.instructor-placeholder { display: none !important; }
+
+/* Shown to course teachers, TAs, designers and admins */
+body.show-instructor-placeholders .instructor-placeholder { display: block !important; }
+
+/* Always hidden in Student View and when an admin acts as a user */
+body.is-masquerading-or-student-view .instructor-placeholder { display: none !important; }
+
+/* Headings with nothing filled in under them are hidden from students */
+body:not(.show-instructor-placeholders) .template-empty { display: none !important; }
