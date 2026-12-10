@@ -111,7 +111,7 @@ footer{font-size:14px;color:var(--ink-2);padding:24px 0 48px}
   <div class="grid2">
     <div class="card">
       <h3>1. Templates mark their blanks</h3>
-      <p>Each blank becomes a dashed red box with the class <code>instructor-placeholder</code>. The heading above it gets the class <code>template-heading</code>. START and END markers in the box show teachers what to select when they delete it.</p>
+      <p>Each blank becomes a dashed red box with the class <code>instructor-placeholder</code>. The heading above it gets the class <code>template-heading</code>. Deleting the box when they're done is optional. START and END markers show teachers what to select if they do.</p>
     </div>
     <div class="card">
       <h3>2. Boxes are hidden by default</h3>
@@ -145,6 +145,7 @@ footer{font-size:14px;color:var(--ink-2);padding:24px 0 48px}
   <ul>
     <li><strong>The Canvas apps can't check roles.</strong> The mobile CSS hides boxes for everyone in the apps, teachers included. Empty headings still show in the apps unless the optional mobile script works in testing.</li>
     <li><strong>Where teachers type matters.</strong> If a teacher adds content <em>inside</em> a box, it's hidden from students. If they add it under a different heading, the script can't tell which section it belongs to. The template wording ("below this box") and the empty paragraph after each box are there to prevent this.</li>
+    <li><strong>Leftover boxes depend on the theme.</strong> Deleting boxes is optional, but a box that's left in a page is hidden only while these theme files are in place. If the files are removed or stop working, or a course is copied somewhere without them (for example, through Canvas Commons to another institution), leftover boxes become visible to students. Encourage teachers to delete boxes once their pages are done.</li>
     <li><strong>Hidden isn't secret.</strong> The box text is still in the page's HTML. A student who inspects the page could read it. That's fine for instructions, but don't put private information in a placeholder.</li>
     <li><strong>A short delay for teachers.</strong> The role check is a quick request to Canvas, so boxes can appear a fraction of a second after the page loads. Students are unaffected.</li>
     <li><strong>Custom JavaScript isn't supported by Instructure.</strong> A Canvas update could change page structure and stop the script from working. Because boxes are hidden by default, the likely failure is teachers no longer seeing the boxes, not students suddenly seeing them.</li>
@@ -183,7 +184,8 @@ footer{font-size:14px;color:var(--ink-2);padding:24px 0 48px}
      Paste into the Canvas HTML editor.
      Each fill-in section is:
        1. an h2 with class=&quot;template-heading&quot;
-       2. a placeholder box with class=&quot;instructor-placeholder&quot; (hidden from students)
+       2. a placeholder box with class=&quot;instructor-placeholder&quot; (hidden from students;
+          deleting it is optional but recommended)
        3. an empty paragraph, so teachers can click below the box to type
      Inline styles make the box visible inside the Canvas editor. --&gt;
 
@@ -192,32 +194,32 @@ footer{font-size:14px;color:var(--ink-2);padding:24px 0 48px}
 
 &lt;h2 class=&quot;template-heading&quot;&gt;Welcome video&lt;/h2&gt;
 &lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
-  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
-  &lt;p&gt;Instructor: Add your welcome video below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: to delete, click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Add your welcome video below this box. When you&#x27;re done, you can delete this box by selecting from START to END and pressing Delete. Students can&#x27;t see this box either way.&lt;/p&gt;
   &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;/div&gt;
 &lt;p&gt;&amp;nbsp;&lt;/p&gt;
 
 &lt;h2 class=&quot;template-heading&quot;&gt;Class meeting times&lt;/h2&gt;
 &lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
-  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
-  &lt;p&gt;Instructor: Type your days, times, and room below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: to delete, click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Type your days, times, and room below this box. When you&#x27;re done, you can delete this box by selecting from START to END and pressing Delete. Students can&#x27;t see this box either way.&lt;/p&gt;
   &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;/div&gt;
 &lt;p&gt;&amp;nbsp;&lt;/p&gt;
 
 &lt;h2 class=&quot;template-heading&quot;&gt;Syllabus&lt;/h2&gt;
 &lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
-  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
-  &lt;p&gt;Instructor: Link your syllabus below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: to delete, click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Link your syllabus below this box. When you&#x27;re done, you can delete this box by selecting from START to END and pressing Delete. Students can&#x27;t see this box either way.&lt;/p&gt;
   &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;/div&gt;
 &lt;p&gt;&amp;nbsp;&lt;/p&gt;
 
 &lt;h2 class=&quot;template-heading&quot;&gt;How to contact me&lt;/h2&gt;
 &lt;div class=&quot;instructor-placeholder&quot; style=&quot;border: 2px dashed #b00020; background-color: #fff4f4; color: #8a0018; padding: 10px;&quot;&gt;
-  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: click here and drag down&lt;/strong&gt;&lt;/p&gt;
-  &lt;p&gt;Instructor: Type your email, office hours, and how soon you reply below this box. Then select this whole box, from START to END, and press Delete. Students can&#x27;t see this box. Anything left inside it stays hidden.&lt;/p&gt;
+  &lt;p&gt;&lt;strong&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▼&lt;/span&gt; START: to delete, click here and drag down&lt;/strong&gt;&lt;/p&gt;
+  &lt;p&gt;Instructor: Type your email, office hours, and how soon you reply below this box. When you&#x27;re done, you can delete this box by selecting from START to END and pressing Delete. Students can&#x27;t see this box either way.&lt;/p&gt;
   &lt;p&gt;&lt;strong&gt;END: release here &lt;span aria-hidden=&quot;true&quot;&gt;▲&lt;/span&gt;&lt;/strong&gt;&lt;/p&gt;
 &lt;/div&gt;
 &lt;p&gt;&amp;nbsp;&lt;/p&gt;
@@ -419,8 +421,8 @@ body:not(.show-instructor-placeholders) .template-empty { display: none !importa
   <h3>Teacher instructions (for a handout)</h3>
   <ol>
     <li>Click below a red dashed box and add your content there.</li>
-    <li>Select the box from START to END and press Delete.</li>
-    <li>Missed a few words? That's fine. Anything left inside the box stays hidden from students.</li>
+    <li>When you're done, delete the box by selecting it from START to END and pressing Delete. This is optional, because students can't see the box either way, but it's good practice.</li>
+    <li>Missed a few words while deleting? That's fine. Anything left inside the box stays hidden from students.</li>
     <li>Backup method: in the HTML editor, delete from <code>&lt;div class="instructor-placeholder"</code> through its closing <code>&lt;/div&gt;</code>.</li>
     <li>Check the page with Student View before publishing.</li>
   </ol>
@@ -439,7 +441,7 @@ body:not(.show-instructor-placeholders) .template-empty { display: none !importa
     {h:'How to contact me',f:'<p>instructor@example.edu · Office hours Tue 1–2 pm · Replies within one business day</p>',b:'Type your email, office hours, and how soon you reply below this box.',on:false}
   ];
   var dev='desk',who='teacher';
-  function box(t){return '<div class="box"><p><strong>▼ START: click here and drag down</strong></p><p>Instructor: '+t+' Then select this whole box, from START to END, and press Delete. Students can\'t see this box. Anything left inside it stays hidden.</p><p><strong>END: release here ▲</strong></p></div>';}
+  function box(t){return '<div class="box"><p><strong>▼ START: to delete, click here and drag down</strong></p><p>Instructor: '+t+' When you\'re done, you can delete this box by selecting from START to END and pressing Delete. Students can\'t see this box either way.</p><p><strong>END: release here ▲</strong></p></div>';}
   function page(){
     var web=dev!=='app',teacher=who==='teacher',edit=who==='edit';
     var h='<div class="ph4">Welcome</div><p>Welcome to the course. This page has what you need to get started.</p>';
